@@ -1,5 +1,5 @@
 
-import { AppProject } from "@/types/appBuilder";
+import type { AppProject } from "@/types/appBuilder";
 
 /**
  * Generates React Native code from project data
@@ -182,6 +182,11 @@ const styles = StyleSheet.create({
  * Generates Swift code from project data
  */
 export const generateSwiftCode = (project: AppProject): string => {
+  const escapeText = (value: unknown): string =>
+    String(value).replace(/["\\\x00-\x1f\x7f]/g, char => {
+      if (char === '"' || char === '\\') return '\\' + char;
+      return '\\u{' + char.charCodeAt(0).toString(16) + '}';
+    });
   const swiftCode = `
 import SwiftUI
 
@@ -213,7 +218,7 @@ struct ${screen.name.replace(/\s+/g, '')}View: View {
                 ${screen.components.map(comp => {
                     switch(comp.type) {
                         case 'navbar':
-                            return `.navigationTitle("${comp.props.title || screen.name}")
+                            return `.navigationTitle("${escapeText(comp.props.title || screen.name)}")
                             .navigationBarTitleDisplayMode(.inline)
                             ${comp.props.rightIcon ? `.toolbar {
                                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -224,22 +229,22 @@ struct ${screen.name.replace(/\s+/g, '')}View: View {
                             }` : ''}`;
                         case 'text':
                             return comp.props.variant === 'h1' 
-                            ? `Text("${comp.props.content || 'Heading'}")
+                            ? `Text("${escapeText(comp.props.content || 'Heading')}")
                                 .font(.title)
                                 .fontWeight(.bold)
                                 .padding(.horizontal)`
                             : comp.props.variant === 'h2'
-                            ? `Text("${comp.props.content || 'Subheading'}")
+                            ? `Text("${escapeText(comp.props.content || 'Subheading')}")
                                 .font(.title2)
                                 .fontWeight(.semibold)
                                 .padding(.horizontal)`
-                            : `Text("${comp.props.content || 'Text content'}")
+                            : `Text("${escapeText(comp.props.content || 'Text content')}")
                                 .padding(.horizontal)`;
                         case 'button':
                             return `Button(action: {
                     print("Button tapped")
                 }) {
-                    Text("${comp.props.label || 'Button'}")
+                    Text("${escapeText(comp.props.label || 'Button')}")
                         .fontWeight(.medium)
                         .frame(maxWidth: .infinity)
                         .padding()
@@ -258,10 +263,10 @@ struct ${screen.name.replace(/\s+/g, '')}View: View {
                     ${(comp.props.items || []).map((item: any) => `
                     Button(action: {}) {
                         HStack {
-                            Text("${item.title}")
+                            Text("${escapeText(item.title)}")
                                 .foregroundColor(.primary)
                             Spacer()
-                            ${item.price ? `Text("${item.price}")
+                            ${item.price ? `Text("${escapeText(item.price)}")
                                 .fontWeight(.medium)
                                 .foregroundColor(.primary)` : ''}
                         }
@@ -287,7 +292,7 @@ struct ${screen.name.replace(/\s+/g, '')}View: View {
                     .cornerRadius(8)
                     .padding(.horizontal)`;
                         default:
-                            return `Text("${comp.type} component")
+                            return `Text("${escapeText(comp.type)} component")
                     .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color(UIColor.systemGray6))

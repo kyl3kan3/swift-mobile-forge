@@ -151,7 +151,7 @@ export default function ProjectCard({ project, onSelect, onDelete, isLoading = f
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              !isLoading && onSelect(project.id);
+              if (!isLoading) onSelect(project.id);
             }}
             className="card-button text-primary hover:text-primary/90 hover:bg-accent p-0"
             disabled={isLoading}

@@ -28,9 +28,16 @@ export interface AppScreen {
   components: AppComponent[];
 }
 
+export interface ListItem {
+  id: string;
+  title: string;
+  price?: string;
+}
+
 export interface AppComponent {
   id: string;
   type: ComponentType;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- per-component props vary by type; strict typing is a larger refactor
   props: Record<string, any>;
 }
 
@@ -49,5 +56,6 @@ export interface ComponentDefinition {
   label: string;
   icon: string;
   description: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- mirrors AppComponent.props
   defaultProps: Record<string, any>;
 }

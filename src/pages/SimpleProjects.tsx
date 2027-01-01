@@ -8,6 +8,7 @@ import { Loader2, PlusCircle } from "lucide-react";
 import { toast } from "sonner";
 import { mockProjects } from "@/data/mockData";
 import NewProjectDialog from "@/components/builder/NewProjectDialog";
+import type { AppTemplate } from "@/types/appBuilder";
 
 export default function SimpleProjects() {
   const [projects, setProjects] = useState(mockProjects);
@@ -23,7 +24,7 @@ export default function SimpleProjects() {
     return () => clearTimeout(timer);
   }, []);
 
-  const handleCreateProject = (name: string, description: string, template: any) => {
+  const handleCreateProject = (name: string, description: string, template: AppTemplate) => {
     try {
       // Simply navigate to the builder with a fixed ID for testing
       toast.success(`Project "${name}" created successfully`);

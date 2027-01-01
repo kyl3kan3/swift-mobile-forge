@@ -1,5 +1,5 @@
 
-import type { AppProject } from "@/types/appBuilder";
+import type { AppProject, ListItem } from "@/types/appBuilder";
 
 /**
  * Generates React Native code from project data
@@ -38,7 +38,7 @@ function ${screen.name.replace(/\s+/g, '')}Screen({ navigation }) {
 </View>`;
             case 'list':
               return `<View style={styles.list}>
-  ${(comp.props.items || []).map((item: any) => `<TouchableOpacity style={styles.listItem}>
+  ${((comp.props.items as ListItem[] | undefined) || []).map((item) => `<TouchableOpacity style={styles.listItem}>
     <Text style={styles.listItemText}>${item.title}</Text>
     ${item.price ? `<Text style={styles.listItemPrice}>${item.price}</Text>` : ''}
   </TouchableOpacity>`).join('\n  ')}
@@ -182,11 +182,22 @@ const styles = StyleSheet.create({
  * Generates Swift code from project data
  */
 export const generateSwiftCode = (project: AppProject): string => {
-  const escapeText = (value: unknown): string =>
-    String(value).replace(/["\\\x00-\x1f\x7f]/g, char => {
-      if (char === '"' || char === '\\') return '\\' + char;
-      return '\\u{' + char.charCodeAt(0).toString(16) + '}';
-    });
+  const escapeText = (value: unknown): string => {
+    let result = "";
+    for (const char of String(value)) {
+      if (char === '"' || char === "\\") {
+        result += "\\" + char;
+        continue;
+      }
+      const code = char.charCodeAt(0);
+      if (code <= 0x1f || code === 0x7f) {
+        result += "\\u{" + code.toString(16) + "}";
+      } else {
+        result += char;
+      }
+    }
+    return result;
+  };
   const swiftCode = `
 import SwiftUI
 
@@ -260,7 +271,7 @@ struct ${screen.name.replace(/\s+/g, '')}View: View {
                 .padding(.horizontal)`;
                         case 'list':
                             return `VStack(spacing: 0) {
-                    ${(comp.props.items || []).map((item: any) => `
+                    ${((comp.props.items as ListItem[] | undefined) || []).map((item) => `
                     Button(action: {}) {
                         HStack {
                             Text("${escapeText(item.title)}")
@@ -455,7 +466,7 @@ fun ${screen.name.replace(/\s+/g, '')}Screen(navController: NavController) {
                             elevation = 1.dp
                         ) {
                             Column {
-                                ${(comp.props.items || []).map((item: any, idx: number) => `
+                                ${((comp.props.items as ListItem[] | undefined) || []).map((item, idx: number) => `
                                 ${idx > 0 ? 'Divider()' : ''}
                                 Row(
                                     modifier = Modifier
@@ -608,7 +619,7 @@ class ${screen.name.replace(/\s+/g, '')}Screen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    ${(comp.props.items || []).map((item: any, idx: number) => `
+                    ${((comp.props.items as ListItem[] | undefined) || []).map((item, idx: number) => `
                     ${idx > 0 ? 'Divider(height: 1),' : ''}
                     ListTile(
                       title: Text('${item.title}'),

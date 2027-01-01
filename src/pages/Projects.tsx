@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { useNavigationState } from "@/hooks/useNavigationState";
 import LoadingIndicator from "@/components/dashboard/LoadingIndicator";
 import ProjectCard from "@/components/dashboard/ProjectCard";
+import type { AppTemplate } from "@/types/appBuilder";
 
 export default function Projects() {
   const [showNewProjectDialog, setShowNewProjectDialog] = useState(false);
@@ -26,7 +27,7 @@ export default function Projects() {
   } = useNavigationState();
 
   // Handle project creation
-  const handleCreateProject = async (name: string, description: string, template: any) => {
+  const handleCreateProject = async (name: string, description: string, template: AppTemplate) => {
     if (isNavigating) {
       toast.error("Navigation in progress. Please wait.");
       return;

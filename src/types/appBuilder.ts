@@ -28,10 +28,16 @@ export interface AppScreen {
   components: AppComponent[];
 }
 
+export interface ListItem {
+  id: string;
+  title: string;
+  price?: string;
+}
+
 export interface AppComponent {
   id: string;
   type: ComponentType;
-  props: Record<string, any>;
+  props: Record<string, unknown>;
 }
 
 export type ComponentType =
@@ -49,5 +55,5 @@ export interface ComponentDefinition {
   label: string;
   icon: string;
   description: string;
-  defaultProps: Record<string, any>;
+  defaultProps: Record<string, unknown>;
 }

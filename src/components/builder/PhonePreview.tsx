@@ -1,5 +1,5 @@
 
-import { AppComponent, AppScreen } from "@/types/appBuilder";
+import { AppComponent, AppScreen, ListItem } from "@/types/appBuilder";
 import { useEffect, useState } from "react";
 import { ChevronLeft, Menu, ShoppingCart, Battery } from "lucide-react";
 
@@ -88,7 +88,7 @@ export default function PhonePreview({
         return (
           <div key={component.id} className="px-4 py-2">
             <ul className="divide-y divide-gray-200 bg-white rounded-xl shadow-sm overflow-hidden">
-              {component.props.items.map((item: any) => (
+              {(component.props.items as ListItem[]).map((item) => (
                 <li key={item.id} className="py-3 px-4 flex justify-between items-center hover:bg-gray-50 transition-colors">
                   <span className="text-gray-800 font-medium">{item.title}</span>
                   {item.price && <span className="font-semibold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-md">{item.price}</span>}

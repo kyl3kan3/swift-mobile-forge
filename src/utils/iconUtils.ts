@@ -11,8 +11,7 @@ export function getLucideIcon(iconName: string): LucideIcon {
   // Ensure first letter is capitalized
   const formattedName = iconName.charAt(0).toUpperCase() + iconName.slice(1);
   
-  // Cast to any first to avoid type errors, then check if it exists
-  const icons = LucideIcons as any;
+  const icons = LucideIcons as Record<string, LucideIcon | undefined>;
   
   // Return the requested icon if it exists, or a fallback
   return (icons[formattedName] && typeof icons[formattedName] === 'function') 

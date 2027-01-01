@@ -37,7 +37,8 @@ export interface ListItem {
 export interface AppComponent {
   id: string;
   type: ComponentType;
-  props: Record<string, unknown>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- per-component props vary by type; strict typing is a larger refactor
+  props: Record<string, any>;
 }
 
 export type ComponentType =
@@ -55,5 +56,6 @@ export interface ComponentDefinition {
   label: string;
   icon: string;
   description: string;
-  defaultProps: Record<string, unknown>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- mirrors AppComponent.props
+  defaultProps: Record<string, any>;
 }

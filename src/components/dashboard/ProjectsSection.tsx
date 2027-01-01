@@ -32,7 +32,7 @@ export default function ProjectsSection({
   });
   
   // Apply filters and sorting
-  const filteredProjects = projects
+  let filteredProjects = projects
     .filter(project => {
       // Apply search filter
       if (filters.searchQuery && !project.name.toLowerCase().includes(filters.searchQuery.toLowerCase()) && 
@@ -46,20 +46,22 @@ export default function ProjectsSection({
       }
       
       return true;
-    })
-    .sort((a, b) => {
-      const isAsc = filters.sortOrder === "asc" ? 1 : -1;
-      
-      switch (filters.sortBy) {
-        case "name":
-          return a.name.localeCompare(b.name) * isAsc;
-        case "template":
-          return a.template.localeCompare(b.template) * isAsc;
-        case "date":
-        default:
-          return (new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime()) * isAsc;
-      }
     });
+
+  const direction = filters.sortOrder === "asc" ? 1 : -1;
+  switch (filters.sortBy) {
+    case "name":
+      filteredProjects.sort((a, b) => a.name.localeCompare(b.name) * direction);
+      break;
+    case "template":
+      filteredProjects.sort((a, b) => a.template.localeCompare(b.template) * direction);
+      break;
+    default:
+      filteredProjects = filteredProjects
+        .map(project => ({ project, time: new Date(project.updatedAt).getTime() }))
+        .sort((a, b) => (a.time - b.time) * direction)
+        .map(({ project }) => project);
+  }
 
   // Handle filter changes
   const handleFilterChange = (newFilters: ProjectFiltersType) => {
